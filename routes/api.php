@@ -11,10 +11,12 @@ Route::prefix('api/v1')->middleware(['auth:sanctum', 'throttle:api'])->group(fun
     Route::post('/a11y/generate-text-color', [A11yApiController::class, 'generateTextColor']);
     Route::post('/a11y/audit-palette', [A11yApiController::class, 'auditPalette']);
 
-    Route::post('/a11y/ai/content-analysis', ContentAccessibilityController::class)
-        ->name('artisanpack-accessibility.ai.content-analysis');
-    Route::post('/a11y/ai/aria-suggestion', AriaSuggestionController::class)
-        ->name('artisanpack-accessibility.ai.aria-suggestion');
-    Route::post('/a11y/ai/contrast-explanation', ColorContrastExplanationController::class)
-        ->name('artisanpack-accessibility.ai.contrast-explanation');
+    Route::middleware('throttle:a11y-ai')->group(function () {
+        Route::post('/a11y/ai/content-analysis', ContentAccessibilityController::class)
+            ->name('artisanpack-accessibility.ai.content-analysis');
+        Route::post('/a11y/ai/aria-suggestion', AriaSuggestionController::class)
+            ->name('artisanpack-accessibility.ai.aria-suggestion');
+        Route::post('/a11y/ai/contrast-explanation', ColorContrastExplanationController::class)
+            ->name('artisanpack-accessibility.ai.contrast-explanation');
+    });
 });

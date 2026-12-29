@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-29
+
+This is a security release. The AI endpoints now need permission, and requests have size limits. **Applications that use the AI endpoints, or the React and Vue AI components, must define an ability after updating.**
+
+### Security
+- The AI endpoints (`/api/v1/a11y/ai/*`) now require the `use-accessibility-ai` ability. Before, any signed-in user could run them. Until the ability is defined, they answer 403. The name can be changed in `artisanpack.accessibility.ai.ability`.
+- The Livewire AI triggers check the same ability once it is defined.
+- AI input has size limits, in the API and the Livewire triggers, and the AI endpoints have their own rate limit of 10 runs per user, per minute (`artisanpack.accessibility.ai.rate_limit`).
+- `/api/v1/a11y/audit-palette` accepts at most 100 colors per request.
+
+### Upgrading
+Define the ability in a service provider:
+
+```php
+Gate::define('use-accessibility-ai', fn (User $user) => $user->isEditor());
+```
+
 ## [2.3.0] - 2026-07-21
 
 This release joins the cross-package hooks standardization initiative. `artisanpack-ui/hooks` (`^1.3`) is now a hard dependency, and the color-contrast pipeline fires three filter hooks that let applications override the WCAG threshold, extend the Tailwind color map, and take a final say on the generated text color.

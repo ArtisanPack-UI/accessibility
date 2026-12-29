@@ -61,3 +61,10 @@ it('can check contrast', function () {
         'is_accessible' => true,
     ]);
 });
+
+it('refuses to audit more than 100 colors', function () {
+    $colors = array_map(fn (int $i): string => sprintf('#%06x', $i), range(1, 101));
+
+    $this->postJson('/api/v1/a11y/audit-palette', ['colors' => $colors])->assertJsonValidationErrors('colors');
+    $this->postJson('/api/v1/a11y/audit-palette', ['colors' => array_slice($colors, 0, 100)])->assertSuccessful();
+});

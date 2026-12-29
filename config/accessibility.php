@@ -84,6 +84,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | AI Features
+    |--------------------------------------------------------------------------
+    |
+    | The ability a user needs to run the AI agents through the JSON API.
+    | Define it in your application; while it is undefined, requests are
+    | refused. The Livewire triggers check it once it is defined. Set it to
+    | null to let every signed-in user run the agents.
+    |
+    | The rate limit is the number of runs per user, per minute.
+    |
+    */
+    'ai' => [
+        'ability' => 'use-accessibility-ai',
+        'rate_limit' => env('ACCESSIBILITY_AI_RATE_LIMIT', 10),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Audit and Reporting (CLI)
     |--------------------------------------------------------------------------
     */

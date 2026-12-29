@@ -11,16 +11,20 @@ declare(strict_types=1);
 
 namespace ArtisanPack\Accessibility\Ai\Http\Requests;
 
+use ArtisanPack\Accessibility\Ai\AiAccess;
+use ArtisanPack\Accessibility\Ai\AiInputLimits;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ColorContrastExplanationRequest extends FormRequest
 {
     /**
+     * Only users with the configured ability may run the AI agents.
+     *
      * @since 2.2.0
      */
     public function authorize(): bool
     {
-        return true;
+        return AiAccess::allowsRequest($this->user());
     }
 
     /**
@@ -31,10 +35,10 @@ class ColorContrastExplanationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'foreground' => ['required', 'string'],
-            'background' => ['required', 'string'],
+            ...AiInputLimits::contrastRules(),
             'context' => ['sometimes', 'string', 'in:body_text,large_text,ui'],
-            'brand_palette' => ['sometimes', 'array'],
+            'brand_palette' => ['sometimes', 'array', 'max:'.AiInputLimits::LIST_ITEMS],
+            'brand_palette.*' => ['nullable', AiInputLimits::shortValue()],
         ];
     }
 

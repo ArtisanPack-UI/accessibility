@@ -11,16 +11,20 @@ declare(strict_types=1);
 
 namespace ArtisanPack\Accessibility\Ai\Http\Requests;
 
+use ArtisanPack\Accessibility\Ai\AiAccess;
+use ArtisanPack\Accessibility\Ai\AiInputLimits;
 use Illuminate\Foundation\Http\FormRequest;
 
 class AriaSuggestionRequest extends FormRequest
 {
     /**
+     * Only users with the configured ability may run the AI agents.
+     *
      * @since 2.2.0
      */
     public function authorize(): bool
     {
-        return true;
+        return AiAccess::allowsRequest($this->user());
     }
 
     /**
@@ -31,10 +35,9 @@ class AriaSuggestionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'markup' => ['required', 'string'],
-            'behavior' => ['required', 'string'],
-            'framework' => ['sometimes', 'string'],
-            'existing_aria' => ['sometimes', 'array'],
+            ...AiInputLimits::ariaRules(),
+            'existing_aria' => ['sometimes', 'array', 'max:'.AiInputLimits::LIST_ITEMS],
+            'existing_aria.*' => ['nullable', AiInputLimits::shortValue()],
         ];
     }
 }

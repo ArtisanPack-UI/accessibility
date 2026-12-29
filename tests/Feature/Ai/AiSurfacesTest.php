@@ -15,6 +15,7 @@ use ArtisanPackUI\Ai\Contracts\CredentialResolver;
 use ArtisanPackUI\Ai\Contracts\FeatureRegistry;
 use ArtisanPackUI\Ai\Credentials\Credentials;
 use ArtisanPackUI\Ai\Exceptions\FeatureError;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 
 /**
@@ -77,6 +78,7 @@ function surfaceEnableFeature(string $key): void
 }
 
 beforeEach(function (): void {
+    Gate::define('use-accessibility-ai', fn (?object $user = null): bool => true);
     surfaceBindCredentials();
 });
 

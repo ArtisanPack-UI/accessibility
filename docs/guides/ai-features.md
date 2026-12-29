@@ -121,7 +121,27 @@ Three endpoints are registered under the same route prefix as the existing acces
 - `POST /api/v1/a11y/ai/aria-suggestion`
 - `POST /api/v1/a11y/ai/contrast-explanation`
 
-All three sit behind `auth:sanctum` + `throttle:api`, and use `FormRequest` classes for validation.
+All three sit behind `auth:sanctum`, `throttle:api` and their own limit of 10 runs per user, per minute, and use `FormRequest` classes for validation.
+
+#### Permission (2.3.1+)
+
+A user needs the `use-accessibility-ai` ability. Define it in a service provider, or every request answers 403:
+
+```php
+Gate::define('use-accessibility-ai', fn (User $user) => $user->isEditor());
+```
+
+The Livewire components check the ability once it is defined. Until then, anyone who can open the page they are on can run them, so define it before putting one on a page. Change the name with `artisanpack.accessibility.ai.ability`. Setting it to `null` lets every signed-in user run the agents.
+
+#### Size limits (2.3.1+)
+
+| Input | Limit |
+| ----- | ----- |
+| `content`, and `structure` as JSON | 50,000 characters |
+| `markup` | 20,000 characters |
+| `behavior` | 5,000 characters |
+| `existing_aria`, `brand_palette` | 50 items, 255 characters each |
+| Other values | 255 characters |
 
 Response envelope:
 

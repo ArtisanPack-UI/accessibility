@@ -7,6 +7,13 @@ use Illuminate\Foundation\Http\FormRequest;
 class AuditPaletteRequest extends FormRequest
 {
     /**
+     * Most colors in one request. Every color is compared with every other.
+     *
+     * @since 2.3.1
+     */
+    public const MAX_COLORS = 100;
+
+    /**
      * Determine if the user is authorized to make this request.
      *
      * @return bool
@@ -24,7 +31,7 @@ class AuditPaletteRequest extends FormRequest
     public function rules()
     {
         return [
-            'colors' => ['required', 'array'],
+            'colors' => ['required', 'array', 'max:'.self::MAX_COLORS],
             'colors.*' => ['string', 'regex:/^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$/'],
         ];
     }
