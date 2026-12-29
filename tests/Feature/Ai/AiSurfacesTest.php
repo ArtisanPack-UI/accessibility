@@ -44,6 +44,7 @@ class SurfaceStubPrompter implements AgentPrompter
         string $instructions,
         string|array $message,
         array $outputSchema,
+        array $tools = [],
     ): array {
         $this->last = compact('credentials', 'model', 'instructions', 'message', 'outputSchema');
 
@@ -155,6 +156,7 @@ it('collapses prompter-transport FeatureErrors to a generic message', function (
             string $instructions,
             string|array $message,
             array $outputSchema,
+            array $tools = [],
         ): array {
             throw FeatureError::forFeature('(prompter)', 'provider call failed: 401 Unauthorized');
         }
