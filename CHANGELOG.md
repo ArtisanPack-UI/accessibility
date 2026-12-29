@@ -12,6 +12,9 @@ This is a security release. The AI endpoints now need permission, and requests h
 - AI input has size limits, in the API and the Livewire triggers, and the AI endpoints have their own rate limit of 10 runs per user, per minute (`artisanpack.accessibility.ai.rate_limit`).
 - `/api/v1/a11y/audit-palette` accepts at most 100 colors per request.
 
+### Fixed
+- `TailwindExporter` had a syntax error, so using it crashed. It now exports a palette as a Tailwind config.
+
 ### Upgrading
 Define the ability in a service provider:
 

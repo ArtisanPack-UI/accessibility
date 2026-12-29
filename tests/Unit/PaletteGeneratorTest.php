@@ -3,7 +3,10 @@
 namespace Tests\Unit;
 
 use ArtisanPack\Accessibility\Core\WcagValidator;
+use ArtisanPack\Accessibility\PaletteGeneration\ExportFormats\CssExporter;
 use ArtisanPack\Accessibility\PaletteGeneration\ExportFormats\JsonExporter;
+use ArtisanPack\Accessibility\PaletteGeneration\ExportFormats\ScssExporter;
+use ArtisanPack\Accessibility\PaletteGeneration\ExportFormats\TailwindExporter;
 use ArtisanPack\Accessibility\PaletteGeneration\PaletteGenerator;
 use PHPUnit\Framework\TestCase;
 
@@ -52,5 +55,24 @@ class PaletteGeneratorTest extends TestCase
         $json = $this->paletteGenerator->export($exporter, $palette);
 
         $this->assertJson($json);
+    }
+
+    public function test_tailwind_export_is_a_config_with_every_color()
+    {
+        $palette = ['primary' => [100 => '#ccccff', 500 => '#0000ff'], 'ink' => '#111111'];
+
+        $output = $this->paletteGenerator->export(new TailwindExporter, $palette);
+
+        $this->assertStringStartsWith('module.exports = ', $output);
+        $config = json_decode(substr($output, strlen('module.exports = '), -1), true);
+        $this->assertSame(['theme' => ['extend' => ['colors' => $palette]]], $config);
+    }
+
+    public function test_css_and_scss_exports_contain_the_colors()
+    {
+        $palette = ['primary' => [500 => '#0000ff']];
+
+        $this->assertStringContainsString('#0000ff', $this->paletteGenerator->export(new CssExporter, $palette));
+        $this->assertStringContainsString('#0000ff', $this->paletteGenerator->export(new ScssExporter, $palette));
     }
 }
