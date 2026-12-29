@@ -99,7 +99,7 @@ class A11yServiceProvider extends ServiceProvider
 
         RateLimiter::for('a11y-ai', function (Request $request) {
             return Limit::perMinute((int) config('artisanpack.accessibility.ai.rate_limit', 10))
-                ->by('a11y-ai:'.($request->user()?->id ?: $request->ip()));
+                ->by('a11y-ai:'.($request->user()?->getAuthIdentifier() ?? $request->ip()));
         });
 
         $this->loadViewsFrom(__DIR__.'/../../resources/views', 'accessibility');

@@ -140,7 +140,7 @@ The Livewire components check the ability once it is defined. Until then, anyone
 | `content`, and `structure` as JSON | 50,000 characters |
 | `markup` | 20,000 characters |
 | `behavior` | 5,000 characters |
-| `existing_aria`, `brand_palette` | 50 items, 255 characters each |
+| `existing_aria`, `brand_palette` | 50 items, 255 characters each (names too) |
 | Other values | 255 characters |
 
 Response envelope:

@@ -36,7 +36,7 @@ class AriaSuggestionRequest extends FormRequest
     {
         return [
             ...AiInputLimits::ariaRules(),
-            'existing_aria' => ['sometimes', 'array', 'max:'.AiInputLimits::LIST_ITEMS],
+            'existing_aria' => ['sometimes', 'array', 'max:'.AiInputLimits::LIST_ITEMS, AiInputLimits::shortKeys()],
             'existing_aria.*' => ['nullable', AiInputLimits::shortValue()],
         ];
     }

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace ArtisanPack\Accessibility\Ai\Agents;
 
+use ArtisanPack\Accessibility\Ai\AiInputLimits;
 use ArtisanPackUI\Ai\Agents\ArtisanPackAgent;
 use ArtisanPackUI\Ai\Contracts\AgentPrompter;
 use ArtisanPackUI\Ai\Credentials\Credentials;
@@ -209,7 +210,7 @@ PROMPT;
                 'type' => 'text',
                 'text' => "Structural summary (JSON):\n".json_encode(
                     $normalized['structure'],
-                    JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT,
+                    AiInputLimits::JSON_FLAGS,
                 ),
             ];
         }

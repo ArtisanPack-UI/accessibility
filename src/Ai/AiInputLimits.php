@@ -58,6 +58,14 @@ class AiInputLimits
     public const LIST_ITEMS = 50;
 
     /**
+     * How nested input is encoded, both when its size is checked and when it
+     * is sent. Using other flags in one place makes the limit wrong.
+     *
+     * @since 2.3.1
+     */
+    public const JSON_FLAGS = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
+
+    /**
      * Rules for the content-analysis text.
      *
      * @since 2.3.1
@@ -117,6 +125,26 @@ class AiInputLimits
     }
 
     /**
+     * Rule for a map: each of its keys is kept short.
+     *
+     * @since 2.3.1
+     *
+     * @return Closure(string, mixed, Closure): void
+     */
+    public static function shortKeys(): Closure
+    {
+        return static function (string $attribute, mixed $value, Closure $fail): void {
+            foreach (array_keys((array) $value) as $key) {
+                if (mb_strlen((string) $key) > self::SHORT_VALUE) {
+                    $fail(__('Each name must be at most :max characters.', ['max' => self::SHORT_VALUE]));
+
+                    return;
+                }
+            }
+        };
+    }
+
+    /**
      * Rule for a nested array: its size as JSON is limited like content.
      *
      * @since 2.3.1
@@ -126,7 +154,7 @@ class AiInputLimits
     public static function encodedSize(): Closure
     {
         return static function (string $attribute, mixed $value, Closure $fail): void {
-            $encoded = json_encode($value, JSON_UNESCAPED_UNICODE);
+            $encoded = json_encode($value, self::JSON_FLAGS);
 
             if ($encoded === false || mb_strlen($encoded) > self::CONTENT) {
                 $fail(__('The structure is too large to analyze.'));
