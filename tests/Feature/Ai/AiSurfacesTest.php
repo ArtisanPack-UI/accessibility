@@ -15,6 +15,7 @@ use ArtisanPackUI\Ai\Contracts\CredentialResolver;
 use ArtisanPackUI\Ai\Contracts\FeatureRegistry;
 use ArtisanPackUI\Ai\Credentials\Credentials;
 use ArtisanPackUI\Ai\Exceptions\FeatureError;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 
 /**
@@ -43,6 +44,7 @@ class SurfaceStubPrompter implements AgentPrompter
         string $instructions,
         string|array $message,
         array $outputSchema,
+        array $tools = [],
     ): array {
         $this->last = compact('credentials', 'model', 'instructions', 'message', 'outputSchema');
 
@@ -77,6 +79,7 @@ function surfaceEnableFeature(string $key): void
 }
 
 beforeEach(function (): void {
+    Gate::define('use-accessibility-ai', fn (?object $user = null): bool => true);
     surfaceBindCredentials();
 });
 
@@ -153,6 +156,7 @@ it('collapses prompter-transport FeatureErrors to a generic message', function (
             string $instructions,
             string|array $message,
             array $outputSchema,
+            array $tools = [],
         ): array {
             throw FeatureError::forFeature('(prompter)', 'provider call failed: 401 Unauthorized');
         }

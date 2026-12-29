@@ -39,6 +39,7 @@ class StubPrompter implements AgentPrompter
         string $instructions,
         string|array $message,
         array $outputSchema,
+        array $tools = [],
     ): array {
         $this->last = compact('credentials', 'model', 'instructions', 'message', 'outputSchema');
 

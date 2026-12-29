@@ -12,6 +12,8 @@ declare(strict_types=1);
 namespace ArtisanPack\Accessibility\Livewire\Ai;
 
 use ArtisanPack\Accessibility\Ai\Agents\AriaSuggestionAgent;
+use ArtisanPack\Accessibility\Ai\AiAccess;
+use ArtisanPack\Accessibility\Ai\AiInputLimits;
 use ArtisanPack\Accessibility\Livewire\Ai\Concerns\HandlesAgentErrors;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
@@ -66,11 +68,13 @@ class AriaSuggestionTrigger extends Component
         $this->suggestion = null;
         $this->error = '';
 
-        $this->validate([
-            'markup' => 'required|string',
-            'behavior' => 'required|string',
-            'framework' => 'nullable|string',
-        ]);
+        if (! AiAccess::allowsTrigger()) {
+            $this->error = __('You do not have permission to use this feature.');
+
+            return;
+        }
+
+        $this->validate(AiInputLimits::ariaRules());
 
         try {
             $this->suggestion = AriaSuggestionAgent::for([

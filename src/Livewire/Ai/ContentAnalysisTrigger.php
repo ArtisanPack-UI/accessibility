@@ -12,6 +12,8 @@ declare(strict_types=1);
 namespace ArtisanPack\Accessibility\Livewire\Ai;
 
 use ArtisanPack\Accessibility\Ai\Agents\ContentAccessibilityAgent;
+use ArtisanPack\Accessibility\Ai\AiAccess;
+use ArtisanPack\Accessibility\Ai\AiInputLimits;
 use ArtisanPack\Accessibility\Livewire\Ai\Concerns\HandlesAgentErrors;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
@@ -74,7 +76,13 @@ class ContentAnalysisTrigger extends Component
         $this->error = '';
         $this->ran = false;
 
-        $this->validate(['content' => 'required|string']);
+        if (! AiAccess::allowsTrigger()) {
+            $this->error = __('You do not have permission to use this feature.');
+
+            return;
+        }
+
+        $this->validate(AiInputLimits::contentRules());
 
         try {
             $output = ContentAccessibilityAgent::for(['content' => $this->content])->run();

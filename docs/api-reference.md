@@ -76,6 +76,7 @@ paths:
               properties:
                 colors:
                   type: array
+                  maxItems: 100
                   items:
                     type: string
                     example: '#000000'

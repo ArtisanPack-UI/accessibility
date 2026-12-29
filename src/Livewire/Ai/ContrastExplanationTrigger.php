@@ -12,6 +12,8 @@ declare(strict_types=1);
 namespace ArtisanPack\Accessibility\Livewire\Ai;
 
 use ArtisanPack\Accessibility\Ai\Agents\ColorContrastExplanationAgent;
+use ArtisanPack\Accessibility\Ai\AiAccess;
+use ArtisanPack\Accessibility\Ai\AiInputLimits;
 use ArtisanPack\Accessibility\Livewire\Ai\Concerns\HandlesAgentErrors;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
@@ -68,9 +70,14 @@ class ContrastExplanationTrigger extends Component
         $this->result = null;
         $this->error = '';
 
+        if (! AiAccess::allowsTrigger()) {
+            $this->error = __('You do not have permission to use this feature.');
+
+            return;
+        }
+
         $this->validate([
-            'foreground' => 'required|string',
-            'background' => 'required|string',
+            ...AiInputLimits::contrastRules(),
             'context' => 'required|string|in:body_text,large_text,ui',
         ]);
 

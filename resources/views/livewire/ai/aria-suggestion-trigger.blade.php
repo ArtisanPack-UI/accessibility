@@ -30,7 +30,11 @@
         wire:model.defer="framework"
         class="a11y-ai-trigger__input"
         placeholder="livewire | react | vue"
+        @error('framework') aria-invalid="true" aria-describedby="a11y-ai-aria-framework-error" @enderror
     />
+    @error('framework')
+        <p id="a11y-ai-aria-framework-error" class="a11y-ai-trigger__field-error" role="alert">{{ $message }}</p>
+    @enderror
 
     <button
         type="button"

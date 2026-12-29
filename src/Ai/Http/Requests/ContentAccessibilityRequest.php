@@ -11,16 +11,20 @@ declare(strict_types=1);
 
 namespace ArtisanPack\Accessibility\Ai\Http\Requests;
 
+use ArtisanPack\Accessibility\Ai\AiAccess;
+use ArtisanPack\Accessibility\Ai\AiInputLimits;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ContentAccessibilityRequest extends FormRequest
 {
     /**
+     * Only users with the configured ability may run the AI agents.
+     *
      * @since 2.2.0
      */
     public function authorize(): bool
     {
-        return true;
+        return AiAccess::allowsRequest($this->user());
     }
 
     /**
@@ -31,8 +35,8 @@ class ContentAccessibilityRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'content' => ['required', 'string'],
-            'structure' => ['sometimes', 'array'],
+            ...AiInputLimits::contentRules(),
+            'structure' => ['sometimes', 'array', AiInputLimits::encodedSize()],
         ];
     }
 }
